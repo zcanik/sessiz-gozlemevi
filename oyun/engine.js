@@ -5,10 +5,11 @@
     hourSec: 45, hours: 6, moveEvery: 4.6, debounceMs: 250, step: 0.05,
     // Elektrik kullanım tablosu: saniyede yüzde puan
     drain: { base: 0.10, hatch: 0.38, light: 0.24, cam: 0.12 },
-    hatchHold: 3.2,                       // kapalı kapak bu kadar tutarsa makine geri çekilir
+    hatchHold: 3.2, camFlip: 0.3, camGrace: 4,                       // kapalı kapak bu kadar tutarsa makine geri çekilir
     attack: { kepce: 4.5, orgu: 4.0, lens: 2.6 }, // açık kapakta bu kadar kalırsa saldırır
-    ai: { kepce: [3, 5, 8, 11, 15], orgu: [1, 4, 7, 11, 15], lens: [0, 2, 5, 9, 13] },
-    outMin: 7, outMax: 18
+    ai: { kepce: [3, 5, 8, 11, 15, 17], orgu: [1, 4, 7, 11, 15, 16], lens: [0, 2, 5, 9, 13, 14] },
+    outMin: 6, outMax: 14, melodyMin: 5, melodyMax: 14, darkSec: 2.2,
+    lastNight: 6, customNight: 7, maxLevel: 20
   };
   const CTRL = ['hatchL', 'hatchR', 'lightL', 'lightR', 'cam'];
   const CAMS = ['hangar', 'ayna', 'sogutma', 'kablo', 'bati', 'dogu'];
@@ -24,18 +25,19 @@
 
   function newGame(night, seed, opts) {
     opts = opts || {};
-    night = Math.max(1, Math.min(5, night | 0 || 1));
+    night = Math.max(1, Math.min(CFG.customNight, night | 0 || 1));
+    const lv = opts.levels || {};
     seed = (seed >>> 0) || 1;
     const g = {
       night, runId: 'n' + night + '-' + seed, rs: seed, t: 0, hour: 0, power: 100,
       hatchL: false, hatchR: false, lightL: false, lightR: false, cam: false, camId: 'hangar',
-      paused: false, out: false, outAt: 0, over: null, by: null, lastTap: {}, recorded: false, drones: {}
+      paused: false, out: false, outAt: 0, outPhase: 0, camBusy: 0, over: null, by: null, lastTap: {}, recorded: false, drones: {}
     };
     DRONES.forEach((k, i) => {
       g.drones[k] = {
         path: k === 'lens' ? ['ayna'] : PATHS[k].slice(), i: 0, side: k === 'kepce' ? 'L' : k === 'orgu' ? 'R' : null,
         clock: CFG.moveEvery * (0.4 + 0.27 * i), block: 0, expose: 0,
-        level: opts.ai === false ? 0 : CFG.ai[k][night - 1]
+        level: opts.ai === false ? 0 : night === CFG.customNight ? Math.max(0, Math.min(CFG.maxLevel, (lv[k] == null ? 10 : lv[k]) | 0)) : CFG.ai[k][night - 1]
       };
     });
     return g;
@@ -52,12 +54,26 @@
   }
 
   // Çift dokunuş korumalı: aynı kontrole debounceMs içinde ikinci dokunuş yok sayılır.
+  // Kamera açıkken ya da kalkıp inerken kapak ve ışık kullanılamaz. Kamera açılınca ışıklar söner.
   function toggle(g, c, nowMs) {
-    if (CTRL.indexOf(c) < 0 || locked(g)) return false;
+    if (CTRL.indexOf(c) < 0 || locked(g) || g.camBusy > 0) return false;
+    if (c !== 'cam' && g.cam) return false;
     const last = g.lastTap[c];
     if (last != null && nowMs - last < CFG.debounceMs) return false;
     g.lastTap[c] = nowMs;
     g[c] = !g[c];
+    if (c === 'cam') { g.camBusy = CFG.camFlip; g.lightL = g.lightR = false; }
+    else if (g[c] && c === 'lightL') g.lightR = false;
+    else if (g[c] && c === 'lightR') g.lightL = false;
+    return true;
+  }
+
+  // Basılı tutulan ışık: bırakmak her zaman serbest, yakmak kilit/kamera kurallarına bağlı. Aynı anda tek ışık.
+  function hold(g, c, on) {
+    if (c !== 'lightL' && c !== 'lightR') return false;
+    if (!on) { const was = g[c]; g[c] = false; return was; }
+    if (locked(g) || g.cam || g.camBusy > 0 || g[c]) return false;
+    g.lightL = g.lightR = false; g[c] = true;
     return true;
   }
 
@@ -65,7 +81,7 @@
   function setPaused(g, p) { if (!g.over) g.paused = !!p; }
 
   function powerOut(g, ev) {
-    g.power = 0; g.out = true;
+    g.power = 0; g.out = true; g.outPhase = 1; g.camBusy = 0;
     CTRL.forEach(c => { g[c] = false; });
     g.outAt = CFG.outMin + rand(g) * (CFG.outMax - CFG.outMin);
     ev.push({ type: 'powerOut' });
@@ -80,9 +96,15 @@
       g.power -= drainRate(g) * s;
       if (g.power <= 0) powerOut(g, ev);
     } else {
+      // Karanlık sekansı: 1 sessizlik → 2 kapakta parlayan göz ve melodi → 3 tam karanlık → yakalanma
       g.outAt -= s;
-      if (g.outAt <= 0) { g.over = 'lose'; g.by = 'kepce'; ev.push({ type: 'caught', who: 'kepce', dark: true }); return; }
+      if (g.outAt <= 0) {
+        if (g.outPhase === 1) { g.outPhase = 2; g.outAt = CFG.melodyMin + rand(g) * (CFG.melodyMax - CFG.melodyMin); ev.push({ type: 'outMelody' }); }
+        else if (g.outPhase === 2) { g.outPhase = 3; g.outAt = CFG.darkSec; ev.push({ type: 'outDark' }); }
+        else { g.over = 'lose'; g.by = 'lens'; ev.push({ type: 'caught', who: 'lens', dark: true }); return; }
+      }
     }
+    if (g.camBusy > 0) g.camBusy = Math.max(0, g.camBusy - s);
     for (const k of DRONES) {
       const d = g.drones[k];
       if (!d.level) continue;
@@ -93,7 +115,8 @@
           ev.push({ type: 'retreat', who: k, side: pos(d) });
           d.i = 0; d.block = d.expose = 0; d.clock = CFG.moveEvery;
           if (k === 'lens') { d.path = ['ayna']; d.side = null; }
-        } else if (d.expose >= CFG.attack[k] && !g.out) {
+        } else if (d.expose >= CFG.attack[k] && !g.out && (!g.cam || d.expose >= CFG.attack[k] + CFG.camGrace)) {
+          // Kamera açıkken saldırı, kamera inene kadar (en çok camGrace sn) bekler.
           g.over = 'lose'; g.by = k; ev.push({ type: 'caught', who: k }); return;
         }
         continue;
@@ -140,8 +163,10 @@
         g.recorded = true;
         api.data.runs = api.data.runs.concat(g.runId).slice(-60);
         api.data.plates++;
-        api.data.best = Math.max(api.data.best, g.night);
-        api.data.next = Math.min(5, Math.max(api.data.next, g.night + 1));
+        if (g.night < CFG.customNight) {
+          api.data.best = Math.max(api.data.best, g.night);
+          api.data.next = Math.min(CFG.lastNight, Math.max(api.data.next, g.night + 1));
+        } else api.data.customWins = (api.data.customWins || 0) + 1;
         api.persist();
         return true;
       },
@@ -169,6 +194,6 @@
     };
   }
 
-  const SG = { CFG, CTRL, CAMS, DRONES, newGame, tick, toggle, setCamera, setPaused, drainRate, where, createSave, createStore };
+  const SG = { CFG, CTRL, CAMS, DRONES, newGame, tick, toggle, hold, setCamera, setPaused, drainRate, where, createSave, createStore };
   if (typeof module === 'object' && module.exports) module.exports = SG; else root.SG = SG;
 })(typeof self !== 'undefined' ? self : this);

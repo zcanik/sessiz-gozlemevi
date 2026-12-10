@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sessiz Gözlemevi</title>
-<meta name="claude:search" content="Sessiz Gözlemevi, bir uzay teleskobunun kubbesinde geçen özgün bir gece vardiyası gerilim oyunu. Oyuncu kamera haritasıyla servis makinelerini izler, batı ve doğu kapaklarını kapatıp ışık yakar, ortak elektriği altı saat boyunca idare eder. Karanlık kubbe, yıldızlı teleskop penceresi ve bozuk kamera görüntüsüyle çizilmiş; ofis savunma / hayatta kalma türünde.">
+<meta name="claude:search" content="Sessiz Gözlemevi, bir uzay teleskobunun kubbesinde geçen özgün bir gece vardiyası gerilim oyunu. Oyuncu kamera haritasıyla servis makinelerini izler, batı ve doğu kapaklarını kapatıp ışık yakar, ışığı basılı tutarak kapakları kontrol eder, ortak elektriği altı saat boyunca idare eder; altı gece ve özel gece vardır. Karanlık kubbe, yıldızlı teleskop penceresi ve bozuk kamera görüntüsüyle çizilmiş; ofis savunma / hayatta kalma türünde.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Saira+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -40,7 +40,7 @@ p{margin:0 0 12px;max-width:62ch}
 .ikon{width:48px;height:48px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center}
 .stage{grid-row:2;position:relative;overflow:hidden;background:linear-gradient(#101c24,#0b141a 62%,#0a1116 62%)}
 #ofis{position:absolute;inset:0;width:100%;height:100%;transition:filter .6s}
-.stage.karanlik #ofis{filter:brightness(.28) saturate(.4)}
+#karart{transition:opacity .6s}
 .shut{transition:transform .17s ease-in}
 .cone{transition:opacity .08s}
 .ctrls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:10px max(12px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
@@ -52,6 +52,14 @@ p{margin:0 0 12px;max-width:62ch}
 .k[aria-pressed=true] span,.k[aria-pressed=true] kbd{color:#04211d}
 .k.isik[aria-pressed=true]{background:var(--beam);border-color:var(--beam);color:#262a07}
 .k:disabled{opacity:.35;cursor:not-allowed}
+.k{-webkit-touch-callout:none}
+#kamera.kalk{animation:kalk .3s ease-out}
+#kamera.iniyor{animation:iniyor .3s ease-in forwards}
+@keyframes kalk{from{transform:translateY(100%)}to{transform:none}}
+@keyframes iniyor{to{transform:translateY(100%)}}
+.goz{animation:yanip .7s steps(1) infinite}
+.seviye{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.5em;align-items:center;gap:10px}
+.seviye output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--beam);outline-offset:2px}
 #kamera{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:14px;padding:14px;background:rgba(4,8,11,.94)}
 #kamera[hidden]{display:none}
@@ -109,7 +117,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 @keyframes sars{0%{transform:translate(9px,-6px)}50%{transform:translate(-8px,7px)}100%{transform:translate(5px,4px)}}
 @keyframes yanip{50%{opacity:.25}}
 .led{animation:yanip 1.6s steps(1) infinite}
-@media (prefers-reduced-motion:reduce){.led,#korku.z svg,#korku.s{animation:none}.shut,.bar i{transition:none}}
+@media (prefers-reduced-motion:reduce){#kamera.kalk,#kamera.iniyor,.goz,.led,#korku.z svg,#korku.s{animation:none}.shut,.bar i{transition:none}}
 @media (max-width:640px){
  #kamera{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.2fr) minmax(0,1fr);padding:10px;gap:10px}
  .feed{order:-1}
@@ -123,22 +131,22 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <script type="application/json" id="metin">{
 "altBaslik":"Derin uzay teleskobunda altı saatlik gece vardiyası. Servis makineleri kendi programına döndü. Kapakları ve ışıkları idareli kullan, sabaha kadar kubbeye kimseyi sokma.",
 "devam":"Vardiyaya başla · Gece {n}","yeni":"1. geceden başla","nasil":"Nasıl oynanır","ayarlar":"Ayarlar","harcama":"Harcama ve içerik",
-"plaka":"Gözlem plakası: {n} / 5","gece":"Gece {n}","guc":"Güç","kullanim":"Kullanım",
+"plaka":"Gözlem plakası: {n}","gece":"Gece {n}","tut":"tut","guc":"Güç","kullanim":"Kullanım",
 "kapakL":"Batı","kapakR":"Doğu","kapak":"Kapak","isik":"Işık","kamera":"Kamera","izle":"İzle",
 "odalar":{"hangar":"Hangar","ayna":"Ayna odası","sogutma":"Soğutma","kablo":"Kablo şaftı","bati":"Batı koridoru","dogu":"Doğu koridoru","kubbe":"Kubbe","saft":"Ana şaft"},
 "makine":{"kepce":"Kepçe","orgu":"Örgü","lens":"Lens"},
 "makineTarif":{"kepce":"Toz süpüren servis arabası. Hangardan ayna odasına, oradan batı koridoruna iner.","orgu":"Kablo onaran örümcek robot. Soğutmadan kablo şaftına, sonra doğu koridoruna tırmanır.","lens":"Ayna kalibrasyon dronu. Kamera açıkken kıpırdamaz; kapanınca ayna odasından iki kapaktan birine süzülür."},
 "kapidaSes":{"L":"Batı kapağında servo sesi","R":"Doğu kapağında servo sesi"},
 "geriCekildi":{"L":"Batı kapağından uzaklaştı","R":"Doğu kapağından uzaklaştı"},
-"gucBitti":"Güç bitti. Kapaklar açıldı, kontroller kilitli.","saat":"Saat {h}",
-"kazandi":"06:00 · Vardiya tamam","kazandiMetin":"Gece {n} kaydedildi. Gözlem plakası eklendi, toplam {p}.","zatenKayitli":"Bu gece zaten kayıtlı; plaka ikinci kez eklenmedi.","sonGece":"Beş gecenin hepsi tamam. Gece 5'i istediğin kadar tekrar oynayabilirsin.",
-"kaybetti":"Bağlantı koptu","kaybettiMetin":{"kepce":"Kepçe açık kapaktan kubbeye girdi.","orgu":"Örgü doğu kapağından içeri sızdı.","lens":"Lens kapak açıkken kubbeye süzüldü.","karanlik":"Karanlıkta bir tekerlek sesi yaklaştı."},
+"gucBitti":"Güç bitti. Kapaklar açıldı, kontroller kilitli.","melodi":"Batı kapağında bir melodi çalıyor","kamKilit":"Kamera açıkken kapak ve ışık kullanılamaz","ozel":"Özel gece","ozelMetin":"Her makinenin zorluğunu 0 ile 20 arasında ayarla. 0, makinenin hiç kıpırdamaması demek.","ozelBasla":"Özel geceyi başlat","hazir":[["Kolay",5,5,5],["Zor",15,15,15],["20 / 20 / 20",20,20,20]],"saat":"Saat {h}",
+"kazandi":"06:00 · Vardiya tamam","kazandiMetin":"Gece {n} kaydedildi. Gözlem plakası eklendi, toplam {p}.","zatenKayitli":"Bu gece zaten kayıtlı; plaka ikinci kez eklenmedi.","sonGece":{"5":"Beş gece tamam. Gece 6 açıldı.","6":"Gece 6 tamam. Özel gece açıldı: makinelerin zorluğunu sen seç.","7":"Özel gece tamam."},
+"kaybetti":"Bağlantı koptu","kaybettiMetin":{"kepce":"Kepçe açık kapaktan kubbeye girdi.","orgu":"Örgü doğu kapağından içeri sızdı.","lens":"Lens kapak açıkken kubbeye süzüldü.","karanlik":"Melodi sustu. Lens karanlıkta kubbeye süzüldü."},
 "tekrar":"Tekrar dene · ücretsiz","sonraki":"Sonraki gece","menu":"Menüye dön","devamEt":"Devam et","durakladi":"Vardiya duraklatıldı",
 "arkaPlan":"Sekme arka plana geçince saat ve güç durur. Döndüğünde vardiya sen Devam et diyene kadar bekler.",
 "kamKapat":"Kamerayı kapat","kayit":"Kayıt",
-"nasilMetin":["Saat 00:00'dan 06:00'ya kadar dayan. Her oyun saati {s} saniye sürer.","Makineler kamera odalarından geçerek batı ya da doğu kapağına gelir. Kapağa vardıklarında servo sesi duyulur; ışığı yakınca görürsün.","Kapağı kapat: makine {hold} saniye sonra geri çekilir. Açık bırakırsan kubbeye girer.","Her açık sistem ortak gücü yer. Güç biterse kapaklar açılır ve kontroller kilitlenir."],
+"nasilMetin":["Saat 00:00'dan 06:00'ya kadar dayan. Her oyun saati {s} saniye sürer. Beş geceyi bitirince Gece 6, onu da bitirince Özel gece açılır.","Makineler kamera odalarından geçerek batı ya da doğu kapağına gelir. Kapağa vardıklarında servo sesi duyulur.","Işık düğmesini basılı tut: kapağın önü aydınlanır, bırakınca söner. Aynı anda tek ışık yanar.","Kapağı kapat: makine {hold} saniye sonra geri çekilir. Açık bırakırsan kubbeye girer.","Kamera açıkken kapak ve ışık kullanılamaz; monitörü kaldırıp indirmek {flip} saniye sürer. Kapağa gelen makine, kamerayı indirdiğin an saldırır.","Her açık sistem ortak gücü yer. Güç biterse kapaklar açılır, kontroller kilitlenir ve karanlıkta batı kapağında bir melodi başlar."],
 "tablo":{"sistem":"Sistem","tuketim":"Saniyede güç","tam":"Tek başına tam gece","base":"Yaşam desteği (hep açık)","hatch":"Her kapalı kapak","light":"Her yanan ışık","cam":"Kamera monitörü"},
-"kisayol":"Klavye: Q batı kapağı, A batı ışığı, Boşluk kamera, D doğu ışığı, E doğu kapağı, 1–6 kameralar, Esc geri.",
+"kisayol":"Klavye: Q batı kapağı, A basılı tut batı ışığı, Boşluk kamera, D basılı tut doğu ışığı, E doğu kapağı, 1–6 kameralar, Esc geri.",
 "korku":"Korku yoğunluğu","korkuSec":["Yumuşak: ani görüntü ve sarsıntı yok","Orta: kısa görüntü, orta ses","Yoğun: yakın görüntü, sarsıntı, yüksek ses"],
 "ses":"Ses düzeyi","ipucu":"Sesleri yazıyla da göster","kontrast":"Yüksek kontrast","sifirla":"İlerlemeyi sıfırla","sifirlaEmin":"Emin misin? Tekrar dokun","sifirlandi":"İlerleme sıfırlandı. Ayarlar ve satın alımlar korundu.","kapatD":"Kapat",
 "turler":[["Ücretsiz","Oyuna giriş ve her tekrar. Kaybetmek hiçbir şey eksiltmez."],["Kazanılmış","Gözlem plakası: her yeni kazanılan gece 1 adet. 2 plakada konsola bitki gelir. Yalnız süs."],["Reklam","Yok. Prototipte reklam ağı bağlı değil."],["Gerçek para","Bağlı değil. Aşağıdaki akış sahtedir ve ödeme almaz."]],
@@ -209,6 +217,8 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <rect x="62" y="132" width="166" height="356" rx="16" fill="none" stroke="#2b3c45" stroke-width="16"/><rect x="70" y="112" width="150" height="12" rx="3" fill="url(#haz)"/><circle id="lampL" cx="145" cy="104" r="5" fill="#2b3c45"/></g>
    <g id="kapiR"><rect x="772" y="132" width="166" height="356" rx="16" fill="url(#gCor)"/><g clip-path="url(#cR)"><path d="M772 132L830 260H880L938 132M772 488L830 380H880L938 488" stroke="#17242b" stroke-width="2" fill="none"/><rect x="830" y="260" width="50" height="120" fill="#030607"/><polygon class="cone" id="coneR" points="835,132 875,132 938,488 772,488" fill="url(#gCone)" opacity="0"/><use id="dR" href="#orgu" x="780" y="250" width="150" height="200" visibility="hidden"/><g class="shut" id="sR" transform="translate(0 -370)"><rect x="772" y="132" width="166" height="356" fill="url(#gShut)"/><path d="M772 200H938M772 280H938M772 360H938" stroke="#26333a" stroke-width="3"/><rect x="772" y="456" width="166" height="32" fill="url(#haz)"/></g></g>
     <rect x="772" y="132" width="166" height="356" rx="16" fill="none" stroke="#2b3c45" stroke-width="16"/><rect x="780" y="112" width="150" height="12" rx="3" fill="url(#haz)"/><circle id="lampR" cx="855" cy="104" r="5" fill="#2b3c45"/></g>
+   <rect id="karart" x="-200" y="-200" width="1400" height="1000" fill="#000" opacity="0" pointer-events="none"/>
+   <g clip-path="url(#cL)"><g id="gozL" class="goz" visibility="hidden"><circle cx="145" cy="300" r="46" fill="#ff5a4e" opacity=".28"/><circle cx="145" cy="300" r="15" fill="#ff5a4e"/><circle cx="145" cy="300" r="5" fill="#ffe1dc"/></g></g>
   </svg>
   <div class="alt-yazi" id="altYazi" role="status" aria-live="polite" hidden></div>
   <section id="kamera" hidden aria-label="Kamera">
@@ -219,7 +229,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
    <h1>Sessiz Gözlemevi</h1>
    <p id="tAlt"></p>
    <div class="plakalar" id="plakalar"></div>
-   <div class="dugmeler"><button class="b ana" id="bDevam"></button><button class="b" id="bYeni"></button><button class="b" id="bNasil"></button><button class="b" id="bAyar"></button><button class="b" id="bHarc"></button></div>
+   <div class="dugmeler"><button class="b ana" id="bDevam"></button><button class="b" id="bYeni"></button><button class="b" id="bOzel" hidden></button><button class="b" id="bNasil"></button><button class="b" id="bAyar"></button><button class="b" id="bHarc"></button></div>
   </section>
   <section class="kart" id="sonKart" hidden aria-live="assertive">
    <h2 id="sonBaslik"></h2><p id="sonMetin"></p><p class="not" id="sonNot"></p>
@@ -228,9 +238,9 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
  </main>
  <nav class="ctrls" id="ctrls">
   <button class="k" data-c="hatchL" aria-pressed="false"><span data-t="kapakL"></span><strong data-t="kapak"></strong><kbd>Q</kbd></button>
-  <button class="k isik" data-c="lightL" aria-pressed="false"><span data-t="kapakL"></span><strong data-t="isik"></strong><kbd>A</kbd></button>
+  <button class="k isik" data-c="lightL" aria-pressed="false"><span data-t="kapakL"></span><strong data-t="isik"></strong><kbd>A · tut</kbd></button>
   <button class="k" data-c="cam" aria-pressed="false"><span data-t="izle"></span><strong data-t="kamera"></strong><kbd>Boşluk</kbd></button>
-  <button class="k isik" data-c="lightR" aria-pressed="false"><span data-t="kapakR"></span><strong data-t="isik"></strong><kbd>D</kbd></button>
+  <button class="k isik" data-c="lightR" aria-pressed="false"><span data-t="kapakR"></span><strong data-t="isik"></strong><kbd>D · tut</kbd></button>
   <button class="k" data-c="hatchR" aria-pressed="false"><span data-t="kapakR"></span><strong data-t="kapak"></strong><kbd>E</kbd></button>
  </nav>
 </div>
@@ -246,6 +256,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <dialog id="dHarc"><h2 data-t="harcama"></h2><dl class="tur" id="turler"></dl>
  <fieldset><legend data-t="urun"></legend><p class="not" id="urunDurum"></p><div class="dugmeler" style="margin-top:0"><button class="b" id="bSatin"></button><button class="b" id="bYukle"></button></div><p class="not" id="magazaNot" aria-live="polite" style="margin:10px 0 0"></p></fieldset>
  <div class="dugmeler"><button class="b ana" data-kapat data-t="kapatD"></button></div></dialog>
+<dialog id="dOzel"><h2 data-t="ozel"></h2><p class="not" data-t="ozelMetin"></p><div id="seviyeler"></div><div class="dugmeler" id="hazirlar" style="margin-top:4px"></div><div class="dugmeler"><button class="b ana" id="bOzelBasla"></button><button class="b" data-kapat data-t="kapatD"></button></div></dialog>
 <dialog id="dOdeme"><h2 data-t="odemeBaslik"></h2><p data-t="odemeMetin"></p><p class="not" data-t="urunNot"></p><div class="dugmeler"><button class="b ana" id="bOnay"></button><button class="b" id="bIptal"></button></div></dialog>
 <dialog id="dDur"><h2 data-t="durakladi"></h2><p class="not" data-t="arkaPlan"></p><div class="dugmeler"><button class="b ana" id="bDevamEt"></button><button class="b" id="bDurMenu"></button><button class="b" id="bDurAyar"></button></div></dialog>
 <script src="engine.js"></script>
@@ -298,6 +309,12 @@ const A = {
   retreat(pan) { this.tone(80, 140, 0.6, 'triangle', 0.12, pan); },
   powerOut() { this.tone(240, 30, 2.4, 'sawtooth', 0.12); this.humOn(false); },
   scare(lv) { const k = [0.15, 0.5, 1][lv]; this.burst(1.1, 5000, 0.5 * k); this.tone(900, 140, 1.0, 'sawtooth', 0.25 * k); },
+  note(f) { this.tone(f, f * 0.995, 0.3, 'triangle', 0.09, -0.8); },
+  buzz(on) {
+    if (!this.ctx) return;
+    if (on && !this.bz) { const c = this.ctx, o = c.createOscillator(), f = c.createBiquadFilter(), gn = c.createGain(); o.type = 'sawtooth'; o.frequency.value = 118; f.type = 'lowpass'; f.frequency.value = 700; gn.gain.value = 0.025; o.connect(f); f.connect(gn); gn.connect(this.out); o.start(); this.bz = o; }
+    else if (!on && this.bz) { try { this.bz.stop(); } catch (e) {} this.bz = null; }
+  },
   chime() { [660, 880, 1320].forEach((f, i) => setTimeout(() => this.tone(f, f, 0.7, 'sine', 0.12), i * 220)); }
 };
 
@@ -307,9 +324,10 @@ function fillText() {
   $('tAlt').textContent = T('altBaslik'); $('bYeni').textContent = T('yeni'); $('bNasil').textContent = T('nasil'); $('bAyar').textContent = T('ayarlar'); $('bHarc').textContent = T('harcama');
   $('tGuc').textContent = T('guc'); $('tKul').textContent = T('kullanim'); $('kamKapat').textContent = T('kamKapat'); $('tKayit').textContent = T('kayit');
   $('bDevamEt').textContent = T('devamEt'); $('bDurMenu').textContent = T('menu'); $('bDurAyar').textContent = T('ayarlar');
+  $('bOzel').textContent = T('ozel'); $('bOzelBasla').textContent = T('ozelBasla');
   $('bSatin').textContent = T('satin'); $('bYukle').textContent = T('geriYukle'); $('bOnay').textContent = T('odemeOnay'); $('bIptal').textContent = T('iptal');
   const C = SG.CFG, nightSec = C.hourSec * C.hours, row = (k) => `<tr><td>${esc(T('tablo.' + k))}</td><td class="n">%${C.drain[k].toFixed(2)}</td><td class="n">%${Math.round(C.drain[k] * nightSec)}</td></tr>`;
-  $('nasilIc').innerHTML = T('nasilMetin').map(s => `<p>${esc(s.replace('{s}', C.hourSec).replace('{hold}', C.hatchHold))}</p>`).join('') +
+  $('nasilIc').innerHTML = T('nasilMetin').map(s => `<p>${esc(s.replace('{s}', C.hourSec).replace('{hold}', C.hatchHold).replace('{flip}', C.camFlip))}</p>`).join('') +
     `<div class="scroll"><table><thead><tr><th>${esc(T('tablo.sistem'))}</th><th>${esc(T('tablo.tuketim'))}</th><th>${esc(T('tablo.tam'))}</th></tr></thead><tbody>${['base', 'hatch', 'light', 'cam'].map(row).join('')}</tbody></table></div>` +
     SG.DRONES.map(k => `<p><strong>${esc(T('makine.' + k))}.</strong> ${esc(T('makineTarif.' + k))}</p>`).join('') + `<p class="not">${esc(T('kisayol'))}</p>`;
   $('korkuSec').innerHTML = T('korkuSec').map((s, i) => `<label class="sec"><input type="radio" name="korku" value="${i}"><span>${esc(s)}</span></label>`).join('');
@@ -374,17 +392,22 @@ function renderView(v) {
   });
   $('gucEkran').setAttribute('width', Math.max(0, v.power));
   $('stage').classList.toggle('karanlik', !!v.out);
+  $('karart').setAttribute('opacity', v.outPhase === 3 ? '0.985' : v.out ? '0.72' : '0');
+  $('gozL').setAttribute('visibility', v.outPhase === 2 ? 'visible' : 'hidden');
 }
 const POSE = { hatchL: false, hatchR: true, lightL: true, lightR: false, power: 64, out: false, where: { kepce: 'L' } };
 function renderHud() {
-  $('tGece').textContent = T('gece', { n: g.night });
+  $('tGece').textContent = g.night === SG.CFG.customNight ? T('ozel') : T('gece', { n: g.night });
   $('saat').textContent = '0' + Math.min(6, g.hour) + ':00';
   const p = Math.max(0, Math.ceil(g.power)); $('gucYuzde').textContent = '%' + p; $('gucBar').style.width = p + '%';
   $('gucKutu').classList.toggle('az', p <= 15);
   const use = (g.hatchL + g.hatchR + g.lightL + g.lightR + g.cam) + (g.out ? 0 : 1);
   document.querySelectorAll('#pips b').forEach((b, i) => { b.classList.toggle('on', i < use); b.classList.toggle('hot', use >= 4); });
-  document.querySelectorAll('.k').forEach(b => { const c = b.dataset.c; b.setAttribute('aria-pressed', String(!!g[c])); b.disabled = g.out || !!g.over; });
-  $('kamera').hidden = !g.cam;
+  document.querySelectorAll('.k').forEach(b => { const c = b.dataset.c; b.setAttribute('aria-pressed', String(!!g[c])); b.disabled = g.out || !!g.over || (c !== 'cam' && (g.cam || g.camBusy > 0)); });
+  const kam = $('kamera'), show = g.cam || g.camBusy > 0;
+  if (show && kam.hidden) { kam.hidden = false; feedKey = ''; }
+  if (!show) kam.hidden = true;
+  kam.classList.toggle('kalk', g.cam); kam.classList.toggle('iniyor', !g.cam && show);
   let t = 0; const r = seedRand(g.hour + 3); let d = 'M340 507'; for (let x = 342; x <= 422; x += 4) { t += 1; d += `L${x} ${(507 + Math.sin(t * 0.9 + performance.now() / 300) * 9 * r()).toFixed(1)}`; }
   $('dalga').setAttribute('d', g.out ? 'M340 507' : d);
 }
@@ -395,32 +418,35 @@ function caption(s) {
   $('altYazi').textContent = s; $('altYazi').hidden = false; clearTimeout(capTimer); capTimer = setTimeout(() => { $('altYazi').hidden = true; }, 2600);
 }
 function startNight(n) {
-  A.init(); A.humOn(true);
-  g = SG.newGame(n, (Date.now() ^ (Math.random() * 1e9)) >>> 0);
+  A.init(); A.humOn(true); A.buzz(false);
+  if (n === SG.CFG.customNight) { const d = $('dOzel'); if (d.open) d.close(); }
+  g = SG.newGame(n, (Date.now() ^ (Math.random() * 1e9)) >>> 0, n === SG.CFG.customNight ? { levels: save.data.custom } : undefined);
   feedKey = ''; scaring = false;
   document.body.classList.remove('menu'); $('menuKart').hidden = true; $('sonKart').hidden = true; $('korku').hidden = true;
   last = performance.now(); renderHud(); renderView(g); window.fitStage && window.fitStage();
   $('ctrls').querySelector('[data-c=cam]').focus({ preventScroll: true });
 }
 function toMenu() {
-  g = null; A.humOn(false); document.body.classList.add('menu'); $('sonKart').hidden = true; $('kamera').hidden = true; $('korku').hidden = true;
+  g = null; A.humOn(false); A.buzz(false); document.body.classList.add('menu'); $('sonKart').hidden = true; $('kamera').hidden = true; $('korku').hidden = true;
   $('menuKart').hidden = false; refreshMenu(); renderView(POSE); window.fitStage && window.fitStage(); $('bDevam').focus({ preventScroll: true });
 }
 function refreshMenu() {
   const d = save.data; $('bDevam').textContent = T('devam', { n: d.next });
-  $('plakalar').innerHTML = [1, 2, 3, 4, 5].map(i => `<i class="${i <= Math.min(5, d.plates) ? 'var' : ''}"></i>`).join('') + `<span>${esc(T('plaka', { n: d.plates }))}</span>`;
+  $('bOzel').hidden = d.best < SG.CFG.lastNight;
+  $('plakalar').innerHTML = [1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= Math.min(6, d.plates) ? 'var' : ''}"></i>`).join('') + `<span>${esc(T('plaka', { n: d.plates }))}</span>`;
   $('bitki').setAttribute('visibility', d.plates >= 2 ? 'visible' : 'hidden');
   $('uydu').setAttribute('visibility', shop.owns('uydu') ? 'visible' : 'hidden');
 }
 function endScreen(win, who) {
-  const s = $('sonKart'); s.hidden = false; $('kamera').hidden = true; A.humOn(false);
+  const s = $('sonKart'); s.hidden = false; $('kamera').hidden = true; A.humOn(false); A.buzz(false);
   if (win) {
     const fresh = save.recordNight(g);
     $('sonBaslik').textContent = T('kazandi');
     $('sonMetin').textContent = fresh ? T('kazandiMetin', { n: g.night, p: save.data.plates }) : T('zatenKayitli');
-    $('sonNot').textContent = g.night >= 5 ? T('sonGece') : '';
-    const nx = Math.min(5, g.night + 1);
-    $('bSon1').textContent = g.night >= 5 ? T('tekrar') : T('sonraki'); $('bSon1').onclick = () => startNight(nx);
+    const N = g.night, C = SG.CFG; $('sonNot').textContent = N >= 5 ? T('sonGece.' + N) : '';
+    if (N < C.lastNight) { $('bSon1').textContent = T('sonraki'); $('bSon1').onclick = () => startNight(N + 1); }
+    else if (N === C.lastNight) { $('bSon1').textContent = T('ozel'); $('bSon1').onclick = openCustom; }
+    else { $('bSon1').textContent = T('tekrar'); $('bSon1').onclick = () => startNight(N); }
   } else {
     $('sonBaslik').textContent = T('kaybetti'); $('sonMetin').textContent = T('kaybettiMetin.' + who); $('sonNot').textContent = '';
     const n = g.night; $('bSon1').textContent = T('tekrar'); $('bSon1').onclick = () => startNight(n);
@@ -439,23 +465,33 @@ function handle(e) {
   if (e.type === 'door') { A.servo(pan); caption(T('kapidaSes.' + e.side)); }
   else if (e.type === 'retreat') { A.retreat(pan); caption(T('geriCekildi.' + e.side)); }
   else if (e.type === 'move') { if (g.cam && (e.from === g.camId || e.to === g.camId)) { glitchUntil = performance.now() + 700; feedKey = ''; } }
-  else if (e.type === 'powerOut') { A.powerOut(); caption(T('gucBitti')); }
+  else if (e.type === 'powerOut') { A.powerOut(); A.buzz(false); caption(T('gucBitti')); }
+  else if (e.type === 'outMelody') { melodyAt = 0; caption(T('melodi')); }
+  else if (e.type === 'outDark') { A.burst(0.6, 400, 0.2); }
   else if (e.type === 'hour') { caption(T('saat', { h: '0' + e.hour + ':00' })); }
   else if (e.type === 'win') { A.chime(); endScreen(true); }
   else if (e.type === 'caught') { scare(e.who, e.dark); }
 }
 function press(c) {
-  if (!g || g.over || g.paused) return;
+  if (!g || g.over || g.paused || c.startsWith('light')) return;
+  if (c !== 'cam' && (g.cam || g.camBusy > 0)) { caption(T('kamKilit')); return; }
   if (SG.toggle(g, c, performance.now())) {
+    if (c === 'cam') A.buzz(false);
     A.init();
     if (c.startsWith('hatch')) A.hatch(c === 'hatchL' ? -0.7 : 0.7); else A.click();
     if (c === 'cam') { feedKey = ''; glitchUntil = performance.now() + 250; if (g.cam) setTimeout(() => { const f = document.querySelector('.oda.sec'); if (f) f.focus({ preventScroll: true }); }, 0); }
     renderHud(); renderView(g);
   }
 }
+function light(c, on) {
+  if (!g) return;
+  if (on && (g.cam || g.camBusy > 0) && !g.over && !g.out) { caption(T('kamKilit')); return; }
+  if (SG.hold(g, c, on)) { A.init(); if (on) A.click(); A.buzz(g.lightL || g.lightR); renderHud(); renderView(g); }
+}
+function releaseLights() { if (g) { SG.hold(g, 'lightL', false); SG.hold(g, 'lightR', false); } A.buzz(false); }
 function pause(open) {
   if (!g || g.over) return;
-  SG.setPaused(g, true); if (open && !$('dDur').open) $('dDur').showModal();
+  releaseLights(); SG.setPaused(g, true); if (open && !$('dDur').open) $('dDur').showModal();
 }
 function resume() { if (!g) return; SG.setPaused(g, false); last = performance.now(); if ($('dDur').open) $('dDur').close(); }
 function frame(now) {
@@ -463,6 +499,7 @@ function frame(now) {
   if (!g || scaring) return;
   const dt = Math.min(0.25, (now - last) / 1000); last = now;
   const ev = SG.tick(g, dt);
+  if (g.outPhase === 2 && !g.paused) { melodyAt -= dt; if (melodyAt <= 0) { A.note(MELODY[melodyI++ % MELODY.length]); melodyAt = 0.34; } }
   for (const e of ev) { handle(e); if (scaring || g.over === 'win') break; }
   if (!g || g.over) return;
   renderHud(); renderView(g);
@@ -477,7 +514,14 @@ function applySettings() {
   $('ses').value = s.vol; $('ipucu').checked = !!s.cue; $('kontrast').checked = !!s.contrast; A.vol(s.vol);
 }
 function shopRefresh() { $('urunDurum').textContent = shop.owns('uydu') ? T('sahip') : T('urunNot'); $('bSatin').disabled = shop.owns('uydu'); refreshMenu(); }
-let tx = null;
+let tx = null, melodyAt = 0, melodyI = 0;
+const MELODY = [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 988, 880, 784, 659, 587];
+function openCustom() {
+  const L = save.data.custom || (save.data.custom = { kepce: 10, orgu: 10, lens: 10 });
+  $('seviyeler').innerHTML = SG.DRONES.map(k => `<label class="seviye"><span>${esc(T('makine.' + k))}</span><input type="range" id="lv-${k}" min="0" max="${SG.CFG.maxLevel}" step="1" value="${L[k] | 0}"><output id="lo-${k}">${L[k] | 0}</output></label>`).join('');
+  $('hazirlar').innerHTML = T('hazir').map((h, i) => `<button class="b" data-h="${i}">${esc(h[0])}</button>`).join('');
+  if (!$('dOzel').open) $('dOzel').showModal();
+}
 
 function start(data) {
   save = SG.createSave(store, KEY, data && data.save);
@@ -487,13 +531,26 @@ function start(data) {
   $('bDevam').onclick = () => startNight(save.data.next);
   $('bYeni').onclick = () => startNight(1);
   $('bNasil').onclick = () => $('dNasil').showModal();
+  $('bOzel').onclick = openCustom;
+  $('seviyeler').addEventListener('input', e => { const k = e.target.id.slice(3); save.data.custom[k] = +e.target.value; $('lo-' + k).textContent = e.target.value; save.persist(); });
+  $('hazirlar').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (!b) return; const h = T('hazir')[+b.dataset.h]; SG.DRONES.forEach((k, i) => { save.data.custom[k] = h[i + 1]; }); save.persist(); openCustom(); });
+  $('bOzelBasla').onclick = () => startNight(SG.CFG.customNight);
+  document.querySelectorAll('.k.isik').forEach(b => {
+    const c = b.dataset.c, off = () => light(c, false);
+    b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} light(c, true); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, off));
+    b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); e.stopPropagation(); light(c, true); } });
+    b.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); off(); } });
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  });
+  window.addEventListener('blur', releaseLights);
   $('bAyar').onclick = () => $('dAyar').showModal();
   $('bHarc').onclick = () => { shopRefresh(); $('magazaNot').textContent = ''; $('dHarc').showModal(); };
   document.querySelectorAll('[data-kapat]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
   $('ctrls').addEventListener('click', e => { const b = e.target.closest('.k'); if (b) press(b.dataset.c); });
   $('kamKapat').onclick = () => press('cam');
   $('harita').addEventListener('click', e => { const o = e.target.closest('.oda'); if (o && g) { SG.setCamera(g, o.dataset.cam); A.click(); glitchUntil = performance.now() + 200; } });
-  $('harita').addEventListener('keydown', e => { const o = e.target.closest('.oda'); if (o && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); SG.setCamera(g, o.dataset.cam); } });
+  $('harita').addEventListener('keydown', e => { const o = e.target.closest('.oda'); if (o && e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); SG.setCamera(g, o.dataset.cam); } });
   $('durBtn').onclick = () => pause(true);
   $('bDevamEt').onclick = resume;
   $('dDur').addEventListener('cancel', e => { e.preventDefault(); resume(); });
@@ -516,14 +573,17 @@ function start(data) {
   document.addEventListener('keydown', e => {
     if (document.querySelector('dialog[open]') || !g || g.over) return;
     const k = e.key.toLowerCase();
-    const map = { q: 'hatchL', a: 'lightL', e: 'hatchR', d: 'lightR', s: 'cam', ' ': 'cam' };
-    if (map[k] && !(k === ' ' && e.target.closest && e.target.closest('button,.oda'))) { e.preventDefault(); if (!e.repeat) press(map[k]); }
+    const map = { q: 'hatchL', e: 'hatchR', s: 'cam', ' ': 'cam' };
+    if ((k === 'a' || k === 'd') && !e.repeat) { light(k === 'a' ? 'lightL' : 'lightR', true); return; }
+    if (map[k] && !(k === ' ' && e.target.closest && e.target.closest('button'))) { e.preventDefault(); if (!e.repeat) press(map[k]); }
     else if (/^[1-6]$/.test(k) && g.cam) SG.setCamera(g, SG.CAMS[+k - 1]);
     else if (k === 'escape') { e.preventDefault(); if (g.cam) press('cam'); else pause(true); }
   });
   const fit = () => { const st = $('stage'), r = st.clientWidth / Math.max(1, st.clientHeight); $('ofis').setAttribute('viewBox', r < 1.1 ? '40 80 920 450' : '0 0 1000 600'); $('ofis').setAttribute('preserveAspectRatio', r < 1.1 && document.body.classList.contains('menu') ? 'xMidYMin meet' : 'xMidYMid meet'); };
   window.fitStage = fit;
   const ro = new ResizeObserver(fit); ro.observe($('stage')); fit();
+  document.addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (k === 'a' || k === 'd') light(k === 'a' ? 'lightL' : 'lightR', false); });
+  if (location.hash === '#test') window.__oyun = () => g;
   requestAnimationFrame(frame);
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
